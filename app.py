@@ -281,37 +281,22 @@ def search_pill_from_opencv(img: np.ndarray, pkl_db):
 # ----------------------------------------------------
 # [카메라 창 팝업 호출 실행기]
 # ----------------------------------------------------
-def open_cv_camera_popup(pkl_db):
-    cap = cv2.VideoCapture(0)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-    
-    while True:
-        ret, frame = cap.read()
-        if not ret: break
-        
-        H, W = frame.shape[:2]
-        cx, cy = W // 2, H // 2
-        size = min(W, H) // 4
-        
-        cv2.rectangle(frame, (cx - size, cy - size), (cx + size, cy + size), (0, 255, 0), 2)
-        cv2.putText(frame, "PLACE PILL HERE & PRESS SPACE TO CAPTURE", (cx - size, cy - size - 15), 
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
-        cv2.putText(frame, "Exit: Q or ESC", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
-        
-        cv2.imshow("Pill Scanner (Press SPACE)", frame)
-        key = cv2.waitKey(1) & 0xFF
-        
-        if key in (ord("q"), 27):
-            break
-        elif key == ord(" "):
-            roi = frame[cy - size:cy + size, cx - size:cx + size]
-            search_pill_from_opencv(roi, pkl_db)
-            break
-            
-    cap.release()
-    cv2.destroyAllWindows()
+# [수정 전]
+# if st.button("📷 실시간 카메라 판독 시작"):
+#     open_cv_camera_popup(db)
 
+# [수정 후]
+st.subheader("카메라로 약 촬영하기")
+img_file = st.camera_input("카메라로 약을 촬영하세요")
+
+if img_file is not None:
+    # 1. 찍은 사진을 OpenCV 형식(numpy)으로 변환
+    bytes_data = img_file.getvalue()
+    cv2_img = cv2.imdecode(np.frombuffer(bytes_data, np.uint8), cv2.IMREAD_COLOR)
+    
+    # 2. 촬영 완료 시 자동 분석
+    if st.button("분석 시작"):
+        search_pill_from_opencv(cv2_img, db)
 
 # ----------------------------------------------------
 # 사이드바 설정 (페이지 전환)
