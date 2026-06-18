@@ -323,25 +323,22 @@ selected_page = st.sidebar.radio(
 )
 
 # [데이터 로드 함수]
+# [데이터 로드 함수]
 @st.cache_data
 def load_dur_db():
-    # 구글 드라이브 파일 ID (제공해주신 링크에서 추출)
-    file_id = '1fM2H1Xdp6w-07TE3FcPfV3d2_lcyK-DH'
-    url = f'https://drive.google.com/uc?export=download&id={file_id}'
-    
     try:
-        # 드라이브에서 파일 다운로드
+        # [수정] 깃허브 용량 문제 해결을 위한 구글 드라이브 다운로드 로직
+        import requests
+        import io
+        file_id = '1fM2H1Xdp6w-07TE3FcPfV3d2_lcyK-DH'
+        url = f'https://drive.google.com/uc?export=download&id={file_id}'
         response = requests.get(url)
-        if response.status_code == 200:
-            # 메모리 상에서 바로 읽기 (파일을 하드디스크에 저장하지 않아도 됨)
-            return pd.read_pickle(io.BytesIO(response.content))
-        else:
-            st.error("데이터베이스 다운로드 실패. 링크 권한을 확인하세요.")
-            return None
-    except Exception as e:
-        st.error(f"데이터 로드 중 오류 발생: {e}")
+        return pd.read_pickle(io.BytesIO(response.content))
+    except Exception:
         return None
 
+# [추가] 여기가 중요합니다! 함수 바로 아래에서 db를 미리 호출해서 변수에 담아두세요.
+db = load_dur_db()
 
 # ====================================================
 # [PAGE 1] 약물 병용금기 검색 페이지
